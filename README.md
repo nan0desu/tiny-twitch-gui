@@ -2,6 +2,8 @@
 
 A desktop client for watching the live streams you follow. Tauri + Rust + Vanilla JS. 
 
+![Screenshot of application](Screenshot_2026.12.png "Application screenshot")
+
 ## Features
 
 - Twitch OAuth authorization (Implicit Flow, no client secret)
