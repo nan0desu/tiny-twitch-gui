@@ -27,6 +27,9 @@ const aboutClose = document.getElementById("about-close");
 
 let refreshTimer = null;
 const cardMap = new Map();
+// Bumped by the refresh button so every preview gets a new URL and is
+// re-fetched; timer polls leave it unchanged.
+let thumbBust = 0;
 
 // login -> started_at of the last broadcast seen. Keyed on started_at rather
 // than a plain "was online" flag: a channel that drops out of one poll and
@@ -81,10 +84,11 @@ function timeSince(date) {
 function thumbUrl(stream) {
   const periodMs = (appConfig?.thumbnails?.refresh_minutes ?? 0) * 60_000;
   const ageMs = Date.now() - Date.parse(stream.started_at);
-  if (periodMs <= 0 || !Number.isFinite(ageMs) || ageMs < periodMs) {
-    return `${stream.thumbnail_url}?t=0`;
-  }
-  return `${stream.thumbnail_url}?t=${Math.floor(ageMs / periodMs)}`;
+  const period =
+    periodMs <= 0 || !Number.isFinite(ageMs) || ageMs < periodMs
+      ? 0
+      : Math.floor(ageMs / periodMs);
+  return `${stream.thumbnail_url}?t=${period}&b=${thumbBust}`;
 }
 
 // Load the new frame aside and swap it in only once it is ready, otherwise
@@ -214,7 +218,10 @@ loginBtn.addEventListener("click", async () => {
   }
 });
 
-refreshBtn.addEventListener("click", loadStreams);
+refreshBtn.addEventListener("click", () => {
+  thumbBust = Date.now();
+  loadStreams();
+});
 
 const ZOOM_KEY = "twitchclient-live-zoom";
 const savedZoom = localStorage.getItem(ZOOM_KEY) || "280";
